@@ -70,6 +70,20 @@ metadata:
 - 交付：源文件 pptx + 导出件 + `result.json`（case_id + output_contract + status/
   uncertainties + template_map 摘要 + fit_report）。
 
+## 页级金标准与对照留痕（评分可核验性 / 增益证据 / 生态复用的落点）
+
+1. **页级金标准**：每案例必产出 `work/gold_pages.json`，结构：
+   `[{"page":1,"claim":"一页一句主张","kind":"title|question|method|evidence|conclusion|limitation",
+     "evidence":[{"type":"figure|table|section|data","ref":"Fig. 3","location":"p.7 §2.3",
+                  "values":["…"],"unit_notes":"…"}],
+     "notes":"过渡/强调/被问时的补充证据","template":"版式与槽位说明"}]`
+   - 页级金标准是"他人逐页核对并复跑"的依据；`evidence.ref` 必须与论文实际编号一致；
+   - 金标准同时记录模板继承关系（母版/版式/占位符），模板映射可查；
+2. **对照留痕**：每案例必产出 `work/ab_record.md`，逐页记录本稿相对"基础做法"的修正动作，
+   格式：`| 页 | 基础做法的典型问题 | 本稿处置 |`（如：Fig.3 引用修正 / n=328 数值保留 /
+   页脚模板继承 / 溢出处置）；逐页条目仅记本稿真实处置，不夸大。
+3. 金标准与对照记录路径连同输入 SHA、工具版本、版本记录一并写入 `result.json.evidence`。
+
 ## 边界
 
 - 不负责论文精读结论生成、科研绘图美化、学术写作润色；
