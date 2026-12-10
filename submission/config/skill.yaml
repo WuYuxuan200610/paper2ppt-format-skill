@@ -1,0 +1,14 @@
+# paper2ppt-format 配置（默认值；case.json/task.md 优先）
+format:
+  font_scale: {title: 26, label: 15, body: 12, tick: 9}   # 字号阶梯
+  preserve_theme: true
+  overflow: ["wrap-lines", "shrink-phrases", "split-page"]
+  batch_uniform: ["footer", "page-number", "title-pos", "margin", "line-spacing"]
+check:
+  inspect: true            # 阶段0模板拆解
+  fonts: true              # 字体探测与回退
+  previews: ["pdf", "png"] # 导出核验
+output:
+  result_json: /app/output/result.json
+  deck: /app/output/presentation.pptx
+  work: /app/work
