@@ -34,3 +34,8 @@
 - 必产 `work/gold_pages.json`（字段见 SKILL.md）；`evidence.ref` 与论文编号一致；
 - 必产 `work/ab_record.md`（逐页：基础做法典型问题 → 本稿处置）；
 - 两者连同输入 SHA / 工具版本 / 版本记录一并写入 `result.json.evidence`。
+## 9. 内容正确性自查（交付前）
+- 五类页齐备（问题/方法/证据/结论/限制），缺则回补；
+- 页上数值/单位须在 extract 文本可定位，否则备注"待核"并保留原值；
+- 图表引用仅用抽取得到的实际编号；页数不超上限；页序按论证依赖。
+- 自查结果写入 result.json.evidence.completion_check。
