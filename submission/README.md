@@ -11,3 +11,9 @@
 5. 渲染 PDF/PNG 逐页核对，交付 `result.json`（case_id + output_contract + fit_report）。
 
 依赖：Python 3；可选 python-pptx、pymupdf。License: MIT
+
+## 预算与契约（重要）
+运行预算 64 请求 / 900 秒 / 单响应 16384 tokens；先交付、再打磨。
+- `python3 scripts/finalize_result.py --case /input/case.json --payload /app/work/result_payload.json --out /app/output/result.json`
+  （按案例 output_contract 逐字生成字段）
+- `python3 scripts/export_pdf.py --pptx /app/output/presentation.pptx --outdir /app/output --png`

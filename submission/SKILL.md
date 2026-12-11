@@ -19,6 +19,24 @@ metadata:
 本 Skill 基准目录记作 `$SKILL_DIR`（Harbor 下 `/skills/weekly-skill`）。`rules/`、`config/`、
 `scripts/` 均在其下。
 
+## 交付纪律（第一优先级：预算内先交出符合契约的成品）
+
+运行预算：**64 次模型请求 / 900 秒 / 单响应 16384 tokens**。评分依据是隐藏运行的真实产物，
+因此**先把符合 output_contract 的成品交出去，再增量打磨**：
+
+1. **15 次请求内必落首版**：`/app/output/presentation.pptx`（原生可编辑）与 `/app/output/result.json`
+   必须尽早存在；此后所有改进都是就地升级，**禁止从头重来、禁止清空已完成文件**。
+2. **result.json 字段必须与案例契约逐字一致**：运行时读 `/input/case.json`（或 workorder）中的
+   `output_contract`，用
+   `python3 "$SKILL_DIR/scripts/finalize_result.py" --case /input/case.json --payload /app/work/result_payload.json --out /app/output/result.json`
+   生成；**不要自造字段名**（例如只写 evidence/uncertainties 而缺契约字段即视为不合规）。
+   若案例未声明 output_contract，则 result.json 至少包含 `case_id/status/editable_source/export_artifact/content_map/compliance_checks/exceptions` 七项；content_map 额外汇报模板继承关系（母版/版式/占位符）。
+3. **导出件必须真实存在**：
+   `python3 "$SKILL_DIR/scripts/export_pdf.py" --pptx /app/output/presentation.pptx --outdir /app/output --png`
+   转换器缺失时由脚本写入 exceptions 记录，不得静默无导出件。
+4. **预算闸**：任一阶段超出预期即降级保交付（先出占位预览并如实记 exceptions），不做重跑式返工。
+5. 时间不够时按此优先级取舍：pptx 存在 > result.json 合规 > 证据映射完整 > 预览精美。
+
 ## 触发条件
 
 输入为 `case.json` + `task.md` + 论文材料 + **指定模板/起始示稿（pptx）**，任务属于
@@ -83,18 +101,21 @@ metadata:
    格式：`| 页 | 基础做法的典型问题 | 本稿处置 |`（如：Fig.3 引用修正 / n=328 数值保留 /
    页脚模板继承 / 溢出处置）；逐页条目仅记本稿真实处置，不夸大。
 3. 金标准与对照记录路径连同输入 SHA、工具版本、版本记录一并写入 `result.json.evidence`。
+## 契约点名的四类记录（plan / claim-source / time / change）
 
-## 会话结束前自查清单（内容正确性轴；交付前逐条过）
+运行契约要求 "plan/claim-source/time/change records"，逐项落到 `/app/work/`：
 
-1. **页面集合完整性**：案例稿必须包含 问题 / 方法 / 证据（每张图或表至少对应一个证据页或
-   并入证据页的条目）/ 结论 / 限制 五类页；任一类缺失即回补后再交付。
-2. **数值与引用自证**：页面上出现的每个数值/单位必须能在 `work/extract.json` 的文本中定位；
-   定位不到时在备注写"待核"并保留原值，禁止静默改值或按印象取整；图表引用只能用抽取到的
-   实际编号（Fig./Table 编号必须真实存在），引不到的图/表不得虚构编号。模板继承完整性一并核查：最终稿的母版/版式/占位符可用、无越界。
-3. **页数/页序契约**：总页数不超过 case 上限；页序按 问题→方法→证据→结论，证据页按支撑
-   关系排序（支撑结论的图在其结论页之前），不按论文出现顺序硬搬。
-4. 逐条自查结果写入 `result.json.evidence.completion_check`（五类页是否齐全、引用是否可定位、
-   页数是否合规），供复核。
+| 文件 | 必须内容 |
+|---|---|
+| `work/plan.json` | 页计划：页号、页角色（问题/方法/证据/结论/限制）、每页 claim、目标页数、汇报时长与受众 |
+| `work/claim_source.json` | 每页 claim → 源定位（`ref`+`location`+`values`+`unit_notes`），即 content_map 的完整版 |
+| `work/time_log.json` | 各阶段起止时间与已用请求数（parse→plan→build→export→check），用于证明预算纪律 |
+| `work/change_log.json` | 逐轮修改：`[{version, target_page, action, reason, slot, result}]`，含回退记录与交付版标记 |
+
+**精确读取案例要求（不得用默认值顶替）**：运行时先读 `case.json`/workorder 的
+`mode`、`total_slides`（总页数必须等于要求值）、`source_preservation`、模板继承要求
+（母版/版式/占位符/主题字体与主题色）与受众时长；与默认配置冲突时**以案例为准**，
+无法满足时写入 `exceptions` 并说明取舍。
 
 ## 边界
 

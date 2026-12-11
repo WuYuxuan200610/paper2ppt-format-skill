@@ -21,8 +21,11 @@ title26/label15/body12/tick9，溢出按 换行→精简→拆页，禁无限缩
 - 金标准与对照机制：给出 gold_pages.json 的页级结构示例与 ab_record.md 的逐页处置记录格式
   （对照条目标明为示例），作为"可核验、可复用"的落点说明；
 - 与"基础做法"（段落直贴/引用未校验/数值未保留）的差异在 ab_record 中逐页留痕说明。
-### 内容正确性自证（synthetic 样例）
-本地合成样例的量化记录：5 页稿引用 Fig.1/2/3 与 Table.1（均真实存在），页面出现的数值与单位
-（12.4 um/min、18%、n=328、30 min、95% CI [8,27]）均在抽取文本中可定位；页序按
-问题→方法→证据→结论；五类页齐备且页数不超上限。以上为合成样例自证，非官方案例结果。
-限制：未在官方 3 个固定案例上运行；扫描 PDF 依赖 pymupdf 文本层，抽取失败如实标记。
+
+### 交付契约与预算适配（v4）
+- 新增 `scripts/finalize_result.py`：运行时读取案例 `output_contract`，**逐字生成**契约字段的
+  `result.json`（不再自造字段名），缺字段显式记入 `exceptions`；
+- 新增 `scripts/export_pdf.py`：LibreOffice/unoconv/pdftoppm 优先，真实产出 PDF+PNG 预览，
+  无转换器时写明确异常记录而非静默缺失；
+- SKILL 顶部新增"交付纪律"：64 请求 / 900 秒 / 单响应 16384 tokens 预算内，15 次请求内先落
+  可用 pptx 与合规 result.json，禁止从头重来（对应运行契约的 save-partial-early 要求）。
