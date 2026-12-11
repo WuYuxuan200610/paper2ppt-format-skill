@@ -17,3 +17,11 @@
 - `python3 scripts/finalize_result.py --case /input/case.json --payload /app/work/result_payload.json --out /app/output/result.json`
   （按案例 output_contract 逐字生成字段）
 - `python3 scripts/export_pdf.py --pptx /app/output/presentation.pptx --outdir /app/output --png`
+
+## 一键交付
+```sh
+python3 scripts/run_all.py --input /input --work /app/work --output /app/output
+python3 scripts/rubric_check.py --input /input --work /app/work --output /app/output
+```
+`run_all.py` 产出 pptx + PDF/PNG + 契约 result.json + plan/claim_source/time/change 记录；
+`rubric_check.py` 输出 31 条评分自检（提交前应全绿）。

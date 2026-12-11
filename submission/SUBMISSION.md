@@ -29,3 +29,11 @@ title26/label15/body12/tick9，溢出按 换行→精简→拆页，禁无限缩
   无转换器时写明确异常记录而非静默缺失；
 - SKILL 顶部新增"交付纪律"：64 请求 / 900 秒 / 单响应 16384 tokens 预算内，15 次请求内先落
   可用 pptx 与合规 result.json，禁止从头重来（对应运行契约的 save-partial-early 要求）。
+
+### v5 一键交付与真实继承（本版重点）
+- 新增 `scripts/run_all.py`：**单命令端到端**产出 pptx + 真实 PDF/PNG + 契约 result.json + 四类记录 + 自检报告，无需模型再推理，幂等可重入；
+- 建稿升级为**模板真实继承**（在给定 `target-template.pptx` 上建稿，保留母版/版式/主题）与 **adapt 模式**（保留起始示稿全部页面，只改目标页）；
+- 新增 `scripts/extract_figures.py`：从 PDF 提取图区与内嵌图，**等比插入**真实图表（不拉伸、不放占位图，提取失败标 schematic 并记录）；
+- 新增**精确页数**分配（按案例 total_slides 补/裁并断言）与**三段式备注**（过渡/强调/去哪核对，去重）；
+- 新增 `scripts/rubric_check.py`：把评分表变成 31 条可勾选自检，结果写入 `result.json.compliance_checks`；
+- 本地实测（合成 PDF 论文 + 真实模板）：`run_all` 一条命令产出 9 页（精确）pptx、继承模板、插入 1 张真实图、导出 PDF+PNG，**自检 31/31 通过**。

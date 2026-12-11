@@ -117,6 +117,45 @@ metadata:
 （母版/版式/占位符/主题字体与主题色）与受众时长；与默认配置冲突时**以案例为准**，
 无法满足时写入 `exceptions` 并说明取舍。
 
+## 一键交付（首选入口：run_all.py）
+
+**默认做法：先跑一条命令，再在此基础上打磨。** 不要从零手工拼流程——那会吃掉预算。
+
+```sh
+python3 "$SKILL_DIR/scripts/run_all.py" --input /input --work /app/work --output /app/output
+```
+
+它一次产出全部评分物（无需模型再推理）：
+`/app/output/presentation.pptx`、真实 `presentation.pdf` + PNG 预览、
+**按案例 output_contract 逐字生成**的 `result.json`，以及
+`work/plan.json`、`work/claim_source.json`、`work/time_log.json`、`work/change_log.json`、
+`work/rubric_report.json`。
+
+它同时兑现了这些硬要求：
+- **模板真实继承**：给定 `target-template.pptx` 就在它上面建稿（保留母版/版式/主题字体与主题色）；版式按占位符语义选择，不依赖版式名字；
+- **adapt 模式**：`mode` 为 edit/adapt 且给了起始示稿时，**保留原有全部页面**，只改指定目标页；
+- **真实图表**：从 PDF 提取图区（图注锚定）与内嵌图片，**等比插入**（不拉伸、不放占位图）；提取不到就标 `schematic` 并记 exceptions；
+- **精确页数**：按案例 `total_slides` 精确补/裁（附录页补齐），交付前断言；
+- **三段式备注**：过渡 / 强调 / 被追问时去哪核对，且与页文字去重；
+- **自检**：`scripts/rubric_check.py` 把评分表变成 31 条可勾选项，结果写进 `result.json.compliance_checks`。
+
+手工分步（仅在需要精细控制时）：
+`extract_doc.py` → `extract_figures.py` → `build_pptx.py` → `export_pdf.py` → `finalize_result.py`
+→ `rubric_check.py`；每步都已幂等、可重入、失败只记不中断。
+
+## 失败模式与处置（逐项有分支，禁止静默失败）
+
+| 情形 | 识别 | 处置 |
+|---|---|---|
+| PDF 加密 | `needs_pass` | 记 `pdf_encrypted`，不编正文；余下流程用骨架页保交付 |
+| 扫描件无文本层 | 文本量 < 120×页数 | 记 `pdf_without_text_layer`，图注定位可能失效，如实标注 |
+| 模板打开失败 | 解析异常 | 退回默认母版建稿，记 `template_open_failed` |
+| 模板缺正文版式 | 占位符语义扫描 | 用文本框兜底，记 `textbox_fallback` |
+| 图表提取失败 | 无图区/无内嵌图 | 标 `schematic: true` 并记 exceptions，**不生成假图** |
+| 导出转换器缺失 | 无 soffice/unoconv | 用 pymupdf 渲染同内容 PDF 兜底，记 `no_office_converter` |
+| 页数超限/不足 | 与 `total_slides` 比对 | 补附录页或按优先级裁页，断言精确 |
+| 字体缺失 | 运行环境探测 | 用等价回退族，记入 exceptions |
+
 ## 边界
 
 - 不负责论文精读结论生成、科研绘图美化、学术写作润色；
